@@ -1,0 +1,11 @@
+{
+  "skill-activation-reminder": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./scripts/skill-reminder.sh",
+        "timeout": 5
+      }
+    ]
+  }
+}
