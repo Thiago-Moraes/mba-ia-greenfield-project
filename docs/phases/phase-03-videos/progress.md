@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 7/11 completed
+**SIs:** 8/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -51,9 +51,10 @@
   - Verified full HTTP upload lifecycle with real presigned PUT directly to MinIO and BullMQ job creation in Redis.
 
 ### SI-03.8 — Serviço de Processamento de Mídia com FFmpeg/FFprobe
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 9 passing (`media-processor.service.spec.ts` em `nestjs-api` + `media-processor.service.integration-spec.ts` em `video-worker` com FFmpeg/ffprobe e MinIO reais)
+- **Observations:**
+  - Integration test guards with `spawnSync('ffmpeg', ['-version']).status === 0` so it skips cleanly inside `nestjs-api` (no FFmpeg) and runs fully inside `video-worker`.
 
 ### SI-03.9 — Container Standalone do Video Worker e Processor BullMQ
 - **Status:** pending
