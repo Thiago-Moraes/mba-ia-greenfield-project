@@ -38,7 +38,9 @@ export class VideoProcessingProcessor extends WorkerHost {
     }
 
     if (video.status === VideoStatus.READY) {
-      this.logger.log(`Video ${videoId} is already READY — skipping job ${job.id}`);
+      this.logger.log(
+        `Video ${videoId} is already READY — skipping job ${job.id}`,
+      );
       return;
     }
 
@@ -74,9 +76,7 @@ export class VideoProcessingProcessor extends WorkerHost {
 
   @OnWorkerEvent('completed')
   onCompleted(job: Job<VideoProcessingJobData>): void {
-    this.logger.log(
-      `Job ${job.id} completed for video ${job.data.videoId}`,
-    );
+    this.logger.log(`Job ${job.id} completed for video ${job.data.videoId}`);
   }
 
   @OnWorkerEvent('failed')
@@ -85,7 +85,9 @@ export class VideoProcessingProcessor extends WorkerHost {
     err: Error,
   ): Promise<void> {
     if (!job) {
-      this.logger.error(`Worker job failed without job context: ${err.message}`);
+      this.logger.error(
+        `Worker job failed without job context: ${err.message}`,
+      );
       return;
     }
 

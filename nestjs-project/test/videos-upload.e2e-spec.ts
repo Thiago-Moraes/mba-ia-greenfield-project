@@ -7,9 +7,9 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { AuthService } from '../src/auth/auth.service';
 import { DomainExceptionFilter } from '../src/common/filters/domain-exception.filter';
 import { ValidationExceptionFilter } from '../src/common/filters/validation-exception.filter';
+import { MailService } from '../src/mail/mail.service';
 import { StorageService } from '../src/storage/storage.service';
 import { cleanAllTables } from '../src/test/create-test-data-source';
 import {
@@ -71,13 +71,13 @@ describe('Videos Upload (e2e)', () => {
   });
 
   async function registerAndLogin(email: string): Promise<string> {
-    const authService = app.get(AuthService);
-    const mailServiceInstance = (authService as any).mailService;
+    const mailServiceInstance = app.get(MailService);
     let capturedToken = '';
     jest
       .spyOn(mailServiceInstance, 'sendConfirmationEmail')
-      .mockImplementationOnce(async (_e: string, _n: string, t: string) => {
+      .mockImplementationOnce((_e: string, _n: string, t: string) => {
         capturedToken = t;
+        return Promise.resolve();
       });
     await request(app.getHttpServer())
       .post('/auth/register')
@@ -91,7 +91,7 @@ describe('Videos Upload (e2e)', () => {
       .post('/auth/login')
       .send({ email, password: 'password123' })
       .expect(200);
-    return loginRes.body.access_token as string;
+    return (loginRes.body as { access_token: string }).access_token;
   }
 
   it('should reject unauthenticated requests to upload endpoints with 401', async () => {
@@ -114,7 +114,7 @@ describe('Videos Upload (e2e)', () => {
       .send({ originalFilename: '', mimeType: 'video/mp4', fileSize: -5 })
       .expect(400);
 
-    expect(res.body.statusCode).toBe(400);
+    expect((res.body as { statusCode: number }).statusCode).toBe(400);
   });
 
   it('should complete full multipart upload flow directly to MinIO and enqueue BullMQ job', async () => {
@@ -134,8 +134,19 @@ describe('Videos Upload (e2e)', () => {
       })
       .expect(201);
 
-    const { id: videoId, publicId, status, storageKey, totalParts } =
-      initRes.body;
+    const {
+      id: videoId,
+      publicId,
+      status,
+      storageKey,
+      totalParts,
+    } = initRes.body as {
+      id: string;
+      publicId: string;
+      status: string;
+      storageKey: string;
+      totalParts: number;
+    };
     createdKeys.push(storageKey);
     expect(status).toBe('DRAFT');
     expect(publicId).toMatch(/^[A-Za-z0-9_-]{11}$/);
@@ -155,7 +166,8 @@ describe('Videos Upload (e2e)', () => {
       .send({ partNumbers: [1] })
       .expect(200);
 
-    const uploadUrl = presignRes.body.parts[0].url as string;
+    const uploadUrl = (presignRes.body as { parts: Array<{ url: string }> })
+      .parts[0].url;
 
     // 4. Client uploads part directly to MinIO (bypasses NestJS API)
     const putRes = await fetch(uploadUrl, {
@@ -172,8 +184,12 @@ describe('Videos Upload (e2e)', () => {
       .send({ parts: [{ partNumber: 1, eTag }] })
       .expect(202);
 
-    expect(completeRes.body.status).toBe('PROCESSING');
-    expect(completeRes.body.fileSize).toBe(payload.length);
+    const completeBody = completeRes.body as {
+      status: string;
+      fileSize: number;
+    };
+    expect(completeBody.status).toBe('PROCESSING');
+    expect(completeBody.fileSize).toBe(payload.length);
 
     const jobId = buildProcessVideoJobId(videoId);
     createdJobIds.push(jobId);
@@ -187,7 +203,9 @@ describe('Videos Upload (e2e)', () => {
       .send({ parts: [{ partNumber: 1, eTag }] })
       .expect(409);
 
-    expect(dupRes.body.error).toBe('VIDEO_INVALID_STATUS');
+    expect((dupRes.body as { error: string }).error).toBe(
+      'VIDEO_INVALID_STATUS',
+    );
   });
 
   it('should allow owner to abort upload (204) and reject non-owner (403)', async () => {
@@ -204,7 +222,7 @@ describe('Videos Upload (e2e)', () => {
       })
       .expect(201);
 
-    const videoId = initRes.body.id as string;
+    const videoId = (initRes.body as { id: string }).id;
 
     await request(app.getHttpServer())
       .delete(`/videos/${videoId}/uploads`)

@@ -21,7 +21,9 @@ describe('videos.constants', () => {
     expect(buildVideoStorageKey('vid-1', 'MP4')).toBe(
       'videos/vid-1/original.mp4',
     );
-    expect(buildThumbnailStorageKey('vid-1')).toBe('thumbnails/vid-1/thumb.jpg');
+    expect(buildThumbnailStorageKey('vid-1')).toBe(
+      'thumbnails/vid-1/thumb.jpg',
+    );
   });
 
   it('should resolve extension from known MIME types and fallback cleanly', () => {

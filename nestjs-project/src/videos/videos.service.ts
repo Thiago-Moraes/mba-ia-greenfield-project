@@ -75,7 +75,13 @@ export function parseByteRange(
 
 export function sanitizeDownloadFilename(filename: string): string {
   const base = filename.split(/[/\\]/).pop() ?? 'video.mp4';
-  const cleaned = base.replace(/["\r\n\x00-\x1f\x7f]/g, '_').trim();
+  const cleaned = Array.from(base)
+    .map((ch) => {
+      const code = ch.charCodeAt(0);
+      return code < 32 || code === 127 || ch === '"' ? '_' : ch;
+    })
+    .join('')
+    .trim();
   return cleaned || 'video.mp4';
 }
 

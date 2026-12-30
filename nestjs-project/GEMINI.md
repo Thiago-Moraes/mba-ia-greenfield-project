@@ -32,8 +32,13 @@ docker compose exec nestjs-api npm run start:dev
 ```
 
 Services:
-- `nestjs-api` — NestJS API, port `3000`
+- `nestjs-api` — NestJS API, port `3000` (no FFmpeg installed)
+- `video-worker` — Standalone NestJS application context (`src/worker.ts`) with FFmpeg/ffprobe 5.1.9 consuming BullMQ queue `video-processing`
 - `db` — PostgreSQL 17, port `5432`, database `streamtube`, user/password `streamtube`
+- `redis` — Redis 7 (`redis:7-alpine`), port `6379` (BullMQ backend)
+- `minio` — S3-compatible object storage (`pgsty/minio:latest`), API port `9000`, console port `9001`, bucket `streamtube`
+- `minio-init` — One-shot bucket initializer (`pgsty/mc:latest`) creating `streamtube` idempotently
+- `mailpit` — Local SMTP capture server, SMTP port `1025`, UI port `8025`
 
 All verification and teardown commands run on the **host machine**:
 
@@ -62,6 +67,9 @@ docker compose down
 npm run start:dev                        # Dev server with hot-reload
 npm run build                            # Compile to dist/
 npm run start:prod                       # Run compiled build
+npm run start:worker:dev                 # Video worker (run inside video-worker)
+npm run start:worker:prod                # Compiled video worker
+npm run openapi:export                   # Regenerate openapi.json
 
 npm test                                 # Unit tests
 npm run test:watch                       # Unit tests in watch mode
@@ -146,7 +154,13 @@ Whenever possible, prefer storing only the bare address in `.env` and composing 
 
 NestJS with standard module structure. Source lives in `src/`, compiled output in `dist/`.
 
-- Each domain feature gets its own module (e.g., `UsersModule`, `VideosModule`) registered in `AppModule`
+- Each domain feature gets its own module (`AuthModule`, `UsersModule`, `ChannelsModule`, `MailModule`, `StorageModule`, `VideosModule`) registered in `AppModule`
+- Background video processing runs in a separate container (`video-worker`) bootstrapped via `src/worker.ts` and `WorkerModule` (`NestFactory.createApplicationContext`) — never register `@Processor` inside `AppModule`
+- Config namespaces live in `src/config/`: `app.config.ts`, `auth.config.ts`, `database.config.ts`, `mail.config.ts`, `queue.config.ts`, `storage.config.ts`, `swagger.config.ts`, `video.config.ts`
+- S3 client (`StorageService`) uses a dual-client setup (`S3_ENDPOINT` internal + `S3_PUBLIC_ENDPOINT` for presigning), `forcePathStyle`, and `requestChecksumCalculation`/`responseChecksumValidation: 'WHEN_REQUIRED'` for MinIO compatibility on AWS SDK v3.729+
+- Video endpoints in `src/videos/videos.controller.ts`:
+  - Upload: `POST /videos/uploads` (201), `POST /videos/:id/uploads/parts` (200), `POST /videos/:id/complete` (202), `DELETE /videos/:id/uploads` (204)
+  - Delivery (`@Public()` with optional JWT — `READY` public, non-`READY` owner-only): `GET /videos/:publicId`, `GET /videos/:publicId/stream` (Range `206`/`416`), `GET /videos/:publicId/download` (`attachment`), `GET /videos/:publicId/thumbnail` (`image/jpeg`)
 - Controllers handle HTTP routing; Services hold business logic; both are scoped to their module
 
 ## Code Conventions

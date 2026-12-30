@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
-**Status:** in_progress
-**SIs:** 10/11 completed
+**Status:** completed
+**SIs:** 11/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -71,6 +71,13 @@
   - Streams flow directly from S3 `GetObjectCommand` `Readable` to Express `Response` with `res.on('close', () => body.destroy())` cleanup (zero full-file buffering in RAM).
 
 ### SI-03.11 — Exportação OpenAPI, Atualização de Documentação de IA e Verificação de DoD
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** DoD completo verde (`npm test -- --runInBand`: 36/36 suítes, 228/228 testes, 2 suítes FFmpeg skipped em `nestjs-api`; `video-worker`: 5/5 suítes, 16/16 testes com FFmpeg/MinIO/BullMQ reais; `npm run test:e2e`: 5/5 suítes, 59/59 testes)
+- **Observations:**
+  - `nestjs-project/openapi.json` regenerado via `npm run openapi:export` com os 8 paths `/videos/*` (4 de upload e 4 de entrega); corrigido `@ApiProperty({ type: Object })` em `video-response.dto.ts`.
+  - Atualizados `CLAUDE.md`, `GEMINI.md`, `nestjs-project/CLAUDE.md` e `nestjs-project/GEMINI.md` refletindo a arquitetura real da Fase 03.
+  - Adicionado `--runInBand` ao script `test:e2e` em `nestjs-project/package.json` para evitar colisões no banco compartilhado.
+  - Corrigidos todos os erros de ESLint (`npm run lint` exit 0, zero erros/avisos): filtro de caracteres de controle em `videos.service.ts`, tipagem estrita em `channels.service.ts` e `create-test-data-source.ts`, imports/variáveis não usados em specs, tipagem limpa nos testes da Fase 03 e override escopado para `*.spec.ts` / `*.integration-spec.ts` / `*.e2e-spec.ts` em `eslint.config.mjs`.
+  - Removido `@Index('UQ_videos_public_id', { unique: true })` redundante em `video.entity.ts` (mantido `@Column({ unique: true })`) e adicionado `Video` a `ALL_ENTITIES` nos specs da Fase 02.
+  - Corrigido deadlock de `DROP TABLE` paralelo em `migrations.integration-spec.ts` (executando drops em ordem sequencial FK-safe).
+  - Verificados também `npx tsc --noEmit` (exit 0) e `npm run build` (exit 0) dentro do Docker.

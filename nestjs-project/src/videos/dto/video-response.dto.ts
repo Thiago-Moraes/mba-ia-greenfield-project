@@ -44,7 +44,7 @@ export class VideoResponseDto {
   @ApiProperty({
     required: false,
     nullable: true,
-    type: 'object',
+    type: Object,
     additionalProperties: true,
   })
   metadata: Record<string, unknown> | null;

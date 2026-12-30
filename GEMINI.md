@@ -20,12 +20,27 @@ This is a monorepo with two main subprojects and shared documentation:
 See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
 - **Frontend** (Next.js) → calls API via REST (through same-origin BFF Route Handlers), streams from Object Storage
-- **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
-- **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
-- **Database** (PostgreSQL) → users, channels, videos, comments, likes
-- **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **API** (Nest.js) → business rules, auth, reads/writes DB, initiates/completes S3 multipart uploads, streams/downloads via HTTP Range (`206`), publishes jobs to queue, sends emails
+- **Video Worker** (Nest.js standalone app context + FFmpeg/ffprobe) → consumes jobs from BullMQ queue (`video-processing`), probes metadata and generates JPEG thumbnails from MinIO/S3 presigned URLs, updates DB and storage
+- **Database** (PostgreSQL) → users, channels, videos, refresh_tokens, verification_tokens
+- **Object Storage** (S3/MinIO — local Compose uses `pgsty/minio` + `pgsty/mc` bucket init) → video files (`videos/<videoId>/original.<ext>`) and thumbnails (`thumbnails/<videoId>/thumb.jpg`)
+- **Message Queue** (Redis 7 + BullMQ) → video processing job queue (`video-processing`)
 - **Email Service** (SMTP) → account confirmation and password recovery
+
+## Phase 03 — Videos Module Summary
+
+- **Modules:** `nestjs-project/src/videos/`, `nestjs-project/src/storage/`, `nestjs-project/src/worker/` (entrypoint `src/worker.ts`)
+- **Status lifecycle:** `DRAFT` → `PROCESSING` → `READY` | `FAILED` (`processing_error` populated after 3 failed attempts with exponential backoff)
+- **Public URL identifier:** 11-character URL-safe `public_id` (internal PK remains `uuid`)
+- **Endpoints:**
+  - `POST /videos/uploads` (JWT, 201) — pre-registers `DRAFT` video & starts S3 multipart upload (up to 10GB)
+  - `POST /videos/:id/uploads/parts` (JWT owner, 200) — batch-signs up to 50 `UploadPart` URLs
+  - `POST /videos/:id/complete` (JWT owner, 202) — completes multipart upload, verifies via `HeadObject`, transitions atomically to `PROCESSING`, enqueues idempotent BullMQ job (`process-video-${videoId}`)
+  - `DELETE /videos/:id/uploads` (JWT owner, 204) — aborts multipart upload and deletes `DRAFT` row
+  - `GET /videos/:publicId` (`@Public()` with optional JWT; `READY` public, non-`READY` owner-only)
+  - `GET /videos/:publicId/stream` (HTTP Range `206 Partial Content` / `416 INVALID_RANGE`)
+  - `GET /videos/:publicId/download` (`Content-Disposition: attachment`)
+  - `GET /videos/:publicId/thumbnail` (`image/jpeg`)
 
 ## Docker Networking
 

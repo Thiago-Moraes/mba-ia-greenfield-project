@@ -80,9 +80,19 @@ describe('MediaProcessorService (unit)', () => {
           bit_rate: '2500000',
         },
       });
-      mockedExecFile.mockImplementation((_cmd, _args, _opts, cb) => {
-        cb(null, { stdout: payload, stderr: '' });
-      });
+      mockedExecFile.mockImplementation(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          cb: (
+            err: Error | null,
+            res?: { stdout: string; stderr: string },
+          ) => void,
+        ) => {
+          cb(null, { stdout: payload, stderr: '' });
+        },
+      );
 
       const result = await service.probeVideo('http://minio:9000/signed');
 
@@ -102,15 +112,25 @@ describe('MediaProcessorService (unit)', () => {
     });
 
     it('throws when no video stream is present', async () => {
-      mockedExecFile.mockImplementation((_cmd, _args, _opts, cb) => {
-        cb(null, {
-          stdout: JSON.stringify({
-            streams: [{ codec_type: 'audio', codec_name: 'aac' }],
-            format: { duration: '10' },
-          }),
-          stderr: '',
-        });
-      });
+      mockedExecFile.mockImplementation(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          cb: (
+            err: Error | null,
+            res?: { stdout: string; stderr: string },
+          ) => void,
+        ) => {
+          cb(null, {
+            stdout: JSON.stringify({
+              streams: [{ codec_type: 'audio', codec_name: 'aac' }],
+              format: { duration: '10' },
+            }),
+            stderr: '',
+          });
+        },
+      );
 
       await expect(
         service.probeVideo('http://minio:9000/audio-only'),
@@ -118,9 +138,19 @@ describe('MediaProcessorService (unit)', () => {
     });
 
     it('throws when ffprobe returns invalid JSON', async () => {
-      mockedExecFile.mockImplementation((_cmd, _args, _opts, cb) => {
-        cb(null, { stdout: 'not json', stderr: '' });
-      });
+      mockedExecFile.mockImplementation(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          cb: (
+            err: Error | null,
+            res?: { stdout: string; stderr: string },
+          ) => void,
+        ) => {
+          cb(null, { stdout: 'not json', stderr: '' });
+        },
+      );
 
       await expect(
         service.probeVideo('http://minio:9000/broken'),
@@ -131,9 +161,19 @@ describe('MediaProcessorService (unit)', () => {
   describe('generateThumbnail', () => {
     it('executes ffmpeg, reads JPEG buffer, and cleans up temp file', async () => {
       const fakeJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-      mockedExecFile.mockImplementation((_cmd, _args, _opts, cb) => {
-        cb(null, { stdout: '', stderr: '' });
-      });
+      mockedExecFile.mockImplementation(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          cb: (
+            err: Error | null,
+            res?: { stdout: string; stderr: string },
+          ) => void,
+        ) => {
+          cb(null, { stdout: '', stderr: '' });
+        },
+      );
       mockedReadFile.mockResolvedValue(fakeJpeg);
 
       const buf = await service.generateThumbnail('http://minio:9000/v', 100);
@@ -149,9 +189,19 @@ describe('MediaProcessorService (unit)', () => {
     });
 
     it('still cleans up temp file when ffmpeg fails', async () => {
-      mockedExecFile.mockImplementation((_cmd, _args, _opts, cb) => {
-        cb(new Error('ffmpeg exited 1'));
-      });
+      mockedExecFile.mockImplementation(
+        (
+          _cmd: string,
+          _args: string[],
+          _opts: unknown,
+          cb: (
+            err: Error | null,
+            res?: { stdout: string; stderr: string },
+          ) => void,
+        ) => {
+          cb(new Error('ffmpeg exited 1'));
+        },
+      );
 
       await expect(
         service.generateThumbnail('http://minio:9000/bad', 10),

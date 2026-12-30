@@ -106,7 +106,10 @@ describe('VideoUploadService (integration)', () => {
     await cleanAllTables(dataSource);
   });
 
-  async function seedUserAndChannel(): Promise<{ user: User; channel: Channel }> {
+  async function seedUserAndChannel(): Promise<{
+    user: User;
+    channel: Channel;
+  }> {
     const user = await userRepo.save(
       userRepo.create({
         email: `uploader-${Date.now()}-${Math.random()}@example.com`,

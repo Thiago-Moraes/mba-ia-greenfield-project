@@ -8,9 +8,9 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource, Repository } from 'typeorm';
 import { AppModule } from '../src/app.module';
-import { AuthService } from '../src/auth/auth.service';
 import { DomainExceptionFilter } from '../src/common/filters/domain-exception.filter';
 import { ValidationExceptionFilter } from '../src/common/filters/validation-exception.filter';
+import { MailService } from '../src/mail/mail.service';
 import { StorageService } from '../src/storage/storage.service';
 import { cleanAllTables } from '../src/test/create-test-data-source';
 import { Video } from '../src/videos/entities/video.entity';
@@ -69,13 +69,13 @@ describe('Videos Delivery (e2e)', () => {
   });
 
   async function registerAndLogin(email: string): Promise<string> {
-    const authService = app.get(AuthService);
-    const mailServiceInstance = (authService as any).mailService;
+    const mailServiceInstance = app.get(MailService);
     let capturedToken = '';
     jest
       .spyOn(mailServiceInstance, 'sendConfirmationEmail')
-      .mockImplementationOnce(async (_e: string, _n: string, t: string) => {
+      .mockImplementationOnce((_e: string, _n: string, t: string) => {
         capturedToken = t;
+        return Promise.resolve();
       });
     await request(app.getHttpServer())
       .post('/auth/register')
@@ -89,7 +89,7 @@ describe('Videos Delivery (e2e)', () => {
       .post('/auth/login')
       .send({ email, password: 'password123' })
       .expect(200);
-    return loginRes.body.access_token as string;
+    return (loginRes.body as { access_token: string }).access_token;
   }
 
   async function seedReadyVideo(
@@ -108,7 +108,11 @@ describe('Videos Delivery (e2e)', () => {
       })
       .expect(201);
 
-    const { id: videoId, publicId, storageKey } = initRes.body as {
+    const {
+      id: videoId,
+      publicId,
+      storageKey,
+    } = initRes.body as {
       id: string;
       publicId: string;
       storageKey: string;
@@ -153,9 +157,7 @@ describe('Videos Delivery (e2e)', () => {
 
     const { publicId } = initRes.body as { publicId: string };
 
-    await request(app.getHttpServer())
-      .get(`/videos/${publicId}`)
-      .expect(403);
+    await request(app.getHttpServer()).get(`/videos/${publicId}`).expect(403);
 
     await request(app.getHttpServer())
       .get(`/videos/${publicId}`)
@@ -166,13 +168,13 @@ describe('Videos Delivery (e2e)', () => {
       .get(`/videos/${publicId}`)
       .set('Authorization', `Bearer ${ownerToken}`)
       .expect(200);
-    expect(ownerRes.body.status).toBe('DRAFT');
+    expect((ownerRes.body as { status: string }).status).toBe('DRAFT');
 
     const streamRes = await request(app.getHttpServer())
       .get(`/videos/${publicId}/stream`)
       .set('Authorization', `Bearer ${ownerToken}`)
       .expect(409);
-    expect(streamRes.body.error).toBe('VIDEO_NOT_READY');
+    expect((streamRes.body as { error: string }).error).toBe('VIDEO_NOT_READY');
   });
 
   it('serves READY video metadata, HTTP Range 206 streaming, 416 invalid range, download attachment, and JPEG thumbnail', async () => {
@@ -186,12 +188,20 @@ describe('Videos Delivery (e2e)', () => {
     const metaRes = await request(app.getHttpServer())
       .get(`/videos/${publicId}`)
       .expect(200);
-    expect(metaRes.body.status).toBe('READY');
-    expect(metaRes.body.publicId).toBe(publicId);
-    expect(metaRes.body.durationSeconds).toBe(15.2);
-    expect(metaRes.body.thumbnailUrl).toBe(`/videos/${publicId}/thumbnail`);
-    expect(metaRes.body.streamUrl).toBe(`/videos/${publicId}/stream`);
-    expect(metaRes.body.downloadUrl).toBe(`/videos/${publicId}/download`);
+    const metaBody = metaRes.body as {
+      status: string;
+      publicId: string;
+      durationSeconds: number;
+      thumbnailUrl: string;
+      streamUrl: string;
+      downloadUrl: string;
+    };
+    expect(metaBody.status).toBe('READY');
+    expect(metaBody.publicId).toBe(publicId);
+    expect(metaBody.durationSeconds).toBe(15.2);
+    expect(metaBody.thumbnailUrl).toBe(`/videos/${publicId}/thumbnail`);
+    expect(metaBody.streamUrl).toBe(`/videos/${publicId}/stream`);
+    expect(metaBody.downloadUrl).toBe(`/videos/${publicId}/download`);
 
     // 2. Partial streaming (206 Partial Content)
     const rangeRes = await request(app.getHttpServer())
@@ -218,7 +228,9 @@ describe('Videos Delivery (e2e)', () => {
       .get(`/videos/${publicId}/stream`)
       .set('Range', 'bytes=5000-6000')
       .expect(416);
-    expect(invalidRangeRes.body.error).toBe('INVALID_RANGE');
+    expect((invalidRangeRes.body as { error: string }).error).toBe(
+      'INVALID_RANGE',
+    );
 
     // 4. Download attachment
     const dlRes = await request(app.getHttpServer())
@@ -254,7 +266,7 @@ describe('Videos Delivery (e2e)', () => {
     const res = await request(app.getHttpServer())
       .get(`/videos/${randomUUID().slice(0, 11)}`)
       .expect(404);
-    expect(res.body.error).toBe('VIDEO_NOT_FOUND');
+    expect((res.body as { error: string }).error).toBe('VIDEO_NOT_FOUND');
     expect(queue).toBeDefined();
   });
 });

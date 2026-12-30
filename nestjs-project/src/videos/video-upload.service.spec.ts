@@ -47,11 +47,13 @@ describe('VideoUploadService (unit)', () => {
 
   beforeEach(async () => {
     videoRepo = {
-      create: jest.fn((data) => ({ ...data })),
-      save: jest.fn(async (entity) => ({
-        ...entity,
-        created_at: new Date('2026-12-30T00:00:00Z'),
-      })),
+      create: jest.fn((data: Partial<Video>) => ({ ...data })),
+      save: jest.fn((entity: Partial<Video>) =>
+        Promise.resolve({
+          ...entity,
+          created_at: new Date('2026-12-30T00:00:00Z'),
+        }),
+      ),
       findOne: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -173,10 +175,12 @@ describe('VideoUploadService (unit)', () => {
       } as unknown as Error);
       videoRepo.save
         .mockRejectedValueOnce(collisionErr)
-        .mockImplementationOnce(async (entity) => ({
-          ...entity,
-          created_at: new Date(),
-        }));
+        .mockImplementationOnce((entity: Partial<Video>) =>
+          Promise.resolve({
+            ...entity,
+            created_at: new Date(),
+          }),
+        );
 
       const result = await service.initiateUpload('user-1', {
         originalFilename: 'clip.mp4',
@@ -296,7 +300,8 @@ describe('VideoUploadService (unit)', () => {
         channel: { user_id: 'user-1' },
       });
       storageService.presignUploadPart.mockImplementation(
-        async (_k, _u, partNum) => `http://minio:9000/signed-${partNum}`,
+        (_k: string, _u: string, partNum: number) =>
+          Promise.resolve(`http://minio:9000/signed-${partNum}`),
       );
 
       const res = await service.presignParts('user-1', 'vid-1', {

@@ -61,7 +61,8 @@ export class VideosController {
   })
   @ApiResponse({
     status: 400,
-    description: 'Unsupported video format, file too large, or validation error',
+    description:
+      'Unsupported video format, file too large, or validation error',
     schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
   })
   @ApiResponse({

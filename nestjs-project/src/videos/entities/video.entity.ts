@@ -32,7 +32,6 @@ export class Video {
   @Column({ type: 'uuid' })
   channel_id: string;
 
-  @Index('UQ_videos_public_id', { unique: true })
   @Column({ type: 'varchar', length: 16, unique: true })
   public_id: string;
 
@@ -78,7 +77,11 @@ export class Video {
   @Column({ type: 'varchar', length: 50, nullable: true })
   codec: string | null;
 
-  @Column({ type: 'bigint', nullable: true, transformer: nullableBigIntTransformer })
+  @Column({
+    type: 'bigint',
+    nullable: true,
+    transformer: nullableBigIntTransformer,
+  })
   bitrate: number | null;
 
   @Column({ type: 'jsonb', nullable: true })

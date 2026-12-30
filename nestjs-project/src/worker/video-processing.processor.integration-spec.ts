@@ -160,7 +160,10 @@ describeWithFfmpeg(
     }
 
     it('processes a valid MP4 via Redis -> video-worker -> FFmpeg -> MinIO -> Postgres READY', async () => {
-      const tmpVideoPath = join(tmpdir(), `streamtube-pipe-${randomUUID()}.mp4`);
+      const tmpVideoPath = join(
+        tmpdir(),
+        `streamtube-pipe-${randomUUID()}.mp4`,
+      );
       const videoKey = `test-pipeline/${randomUUID()}/original.mp4`;
       createdKeys.push(videoKey);
 

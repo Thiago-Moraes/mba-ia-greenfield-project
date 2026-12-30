@@ -48,7 +48,10 @@ describeWithFfmpeg(
     });
 
     it('probes metadata and generates a valid JPEG thumbnail from MinIO presigned GET URL', async () => {
-      const tmpVideoPath = join(tmpdir(), `streamtube-test-${randomUUID()}.mp4`);
+      const tmpVideoPath = join(
+        tmpdir(),
+        `streamtube-test-${randomUUID()}.mp4`,
+      );
       const key = `test-worker/${randomUUID()}/sample.mp4`;
       createdKeys.push(key);
 
