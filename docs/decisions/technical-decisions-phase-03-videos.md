@@ -43,6 +43,7 @@ _Subprojects in scope:_
 **Recommendation:** **Option A (BullMQ + Redis)** — Matches the C4 architecture diagram's dedicated `Message Queue` container and Phase 03's Docker Compose requirement while providing native NestJS 11 integration (`@nestjs/bullmq@^11`), built-in retry/backoff, and stalled-job recovery with minimal footprint.
 
 **Decision:** Siga com a opçao A é mais aderente ao que está sendo pedido
+**Libraries:** @nestjs/bullmq, bullmq, ioredis
 
 ---
 
@@ -74,6 +75,7 @@ _Subprojects in scope:_
 **Recommendation:** **Option A (AWS SDK v3 with single bucket + prefixes)** — Keeps the codebase truly S3-provider agnostic (MinIO in dev, AWS S3 in prod via env vars alone) while keeping bucket setup, env schema, and Compose initialization minimal. Prefix-based IAM policies and lifecycle rules cover future thumbnail publicity requirements.
 
 **Decision:** Siga com a opçao A
+**Libraries:** @aws-sdk/client-s3, @aws-sdk/s3-request-presigner
 
 ---
 
@@ -296,6 +298,9 @@ _Subprojects in scope:_
 **Recommendation:** **Option A (Explicit API completion endpoint with S3 verification & idempotent job ID)** — Strictly required to finalize S3 Multipart Uploads (`CompleteMultipartUpload` needs the client's ETags), works identically across MinIO and AWS S3, is immediately testable in e2e/integration suites, and enforces idempotency via both DB state transition guard and deterministic queue `jobId`.
 
 **Decision:** Opcao A
+
+**Revisions:**
+- 2026-12-30 — Deterministic `jobId` uses `process-video-${videoId}` (hyphen instead of colon `:`). Rationale: BullMQ v5 rejects colons in custom job IDs (`Custom Id cannot contain :`).
 
 ---
 

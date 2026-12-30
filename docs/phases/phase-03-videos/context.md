@@ -3,7 +3,7 @@ kind: phase
 name: phase-03-videos
 sources_mtime:
   docs/project-plan.md: "2026-12-01T15:37:39-03:00"
-  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-30T16:07:58-03:00"
+  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-30T18:03:08-03:00"
   docs/decisions/technical-decisions-openapi-docs-nestjs.md: "2026-12-01T15:37:39-03:00"
   docs/phases/phase-01-configuracao-base/context.md: "2026-12-01T15:37:39-03:00"
   docs/phases/phase-02-auth/context.md: "2026-12-01T15:37:39-03:00"
@@ -48,8 +48,8 @@ sources_mtime:
 
 | Ref | Source | Scope | Topic | Status | Decision | Libraries | Renders in |
 |-----|--------|-------|-------|--------|----------|-----------|------------|
-| phase-03-videos/TD-01 | phase | Backend | Message Queue Technology | decided | A | — | — |
-| phase-03-videos/TD-02 | phase | Backend | Object Storage Client & Bucket Layout | decided | A | — | — |
+| phase-03-videos/TD-01 | phase | Backend | Message Queue Technology | decided | A | @nestjs/bullmq, bullmq, ioredis | — |
+| phase-03-videos/TD-02 | phase | Backend | Object Storage Client & Bucket Layout | decided | A | @aws-sdk/client-s3, @aws-sdk/s3-request-presigner | — |
 | phase-03-videos/TD-03 | phase | Cross-layer | Large Video Upload Strategy (up to 10GB) | decided | A | — | — |
 | phase-03-videos/TD-04 | phase | Backend | Video Worker Runtime & Deployment Topology | decided | A | — | — |
 | phase-03-videos/TD-05 | phase | Backend | Video Metadata Extraction & Thumbnail Generation | decided | A | — | — |
@@ -82,12 +82,12 @@ _Source files:_
 ### phase-03-videos/TD-01
 
 **Recommendation:** Matches the C4 architecture diagram's dedicated `Message Queue` container and Phase 03's Docker Compose requirement while providing native NestJS 11 integration (`@nestjs/bullmq@^11`), built-in retry/backoff, and stalled-job recovery with minimal footprint.
-**Libraries:** —
+**Libraries:** @nestjs/bullmq, bullmq, ioredis
 
 ### phase-03-videos/TD-02
 
 **Recommendation:** Keeps the codebase truly S3-provider agnostic (MinIO in dev, AWS S3 in prod via env vars alone) while keeping bucket setup, env schema, and Compose initialization minimal. Prefix-based IAM policies and lifecycle rules cover future thumbnail publicity requirements.
-**Libraries:** —
+**Libraries:** @aws-sdk/client-s3, @aws-sdk/s3-request-presigner
 
 ### phase-03-videos/TD-03
 
@@ -123,6 +123,8 @@ _Source files:_
 
 **Recommendation:** Strictly required to finalize S3 Multipart Uploads (`CompleteMultipartUpload` needs the client's ETags), works identically across MinIO and AWS S3, is immediately testable in e2e/integration suites, and enforces idempotency via both DB state transition guard and deterministic queue `jobId`.
 **Libraries:** —
+**Revisions:**
+- 2026-12-30 — Deterministic `jobId` uses `process-video-${videoId}` (hyphen instead of colon `:`). Rationale: BullMQ v5 rejects colons in custom job IDs (`Custom Id cannot contain :`).
 
 ### phase-03-videos/TD-10
 
