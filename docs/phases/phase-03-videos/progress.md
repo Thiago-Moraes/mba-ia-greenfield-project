@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 1/11 completed
+**SIs:** 2/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -13,9 +13,11 @@
   - Confirmed `video-worker` has FFmpeg/ffprobe 5.1.9 while `nestjs-api` has no FFmpeg.
 
 ### SI-03.2 — Entidade Video, Enum de Status, Public ID e Migration
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 8 passing (`public-id.util.spec.ts`, `video.entity.integration-spec.ts`, `migrations.integration-spec.ts`)
+- **Observations:**
+  - Updated `migrations.integration-spec.ts` `beforeAll` to also drop `public.verification_tokens_type_enum` and `public.video_status_enum` so full fresh-migration runs are repeatable.
+  - Added `DELETE FROM "videos"` before `channels` in `cleanAllTables()`.
 
 ### SI-03.3 — Módulo de Object Storage (S3/MinIO Client e Presigner)
 - **Status:** pending
