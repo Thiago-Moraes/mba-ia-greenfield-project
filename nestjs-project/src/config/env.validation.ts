@@ -21,4 +21,27 @@ export const envValidationSchema = Joi.object({
   MAIL_PORT: Joi.number().default(1025),
   MAIL_FROM: Joi.string().default('"StreamTube" <noreply@streamtube.com>'),
   SWAGGER_ENABLED: Joi.string().valid('true', 'false').default('false'),
+
+  // Object Storage (S3 / MinIO)
+  S3_ENDPOINT: Joi.string().uri().default('http://minio:9000'),
+  S3_PUBLIC_ENDPOINT: Joi.string().uri().allow('').default(''),
+  S3_REGION: Joi.string().default('us-east-1'),
+  S3_BUCKET: Joi.string().default('streamtube'),
+  S3_ACCESS_KEY_ID: Joi.string().default('streamtube'),
+  S3_SECRET_ACCESS_KEY: Joi.string().default('streamtube'),
+  S3_FORCE_PATH_STYLE: Joi.string().valid('true', 'false').default('true'),
+  S3_PRESIGN_EXPIRES_IN: Joi.number().integer().positive().default(900),
+
+  // Message Queue (Redis / BullMQ)
+  REDIS_HOST: Joi.string().default('redis'),
+  REDIS_PORT: Joi.number().port().default(6379),
+  REDIS_PASSWORD: Joi.string().allow('').optional(),
+
+  // Video Upload & Processing
+  VIDEO_MAX_FILE_SIZE_BYTES: Joi.number()
+    .integer()
+    .positive()
+    .default(10737418240),
+  VIDEO_PART_SIZE_BYTES: Joi.number().integer().min(5242880).default(16777216),
+  VIDEO_FFMPEG_TIMEOUT_MS: Joi.number().integer().positive().default(120000),
 });

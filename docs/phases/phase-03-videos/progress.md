@@ -1,0 +1,63 @@
+# phase-03-videos — Progress
+
+**Status:** in_progress
+**SIs:** 1/11 completed
+
+### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
+- **Status:** completed
+- **Tests:** 11 passing (`src/config/env.validation.integration-spec.ts`)
+- **Observations:**
+  - `minio/minio` and `minio/mc` were removed from Docker Hub; used drop-in mirrors `pgsty/minio:latest` and `pgsty/mc:latest` in `nestjs-project/compose.yaml`.
+  - Fixed malformed `MAIL_FROM` quoting in `.env.example` and `.env` (`"StreamTube <noreply@streamtube.com>"`) so Docker Compose parses `.env` cleanly.
+  - Installed `@nestjs/bullmq@^11.0.5`, `bullmq@^5.81.6`, `ioredis@^5.11.1`, `@aws-sdk/client-s3@^3.1200.0`, `@aws-sdk/s3-request-presigner@^3.1200.0`.
+  - Confirmed `video-worker` has FFmpeg/ffprobe 5.1.9 while `nestjs-api` has no FFmpeg.
+
+### SI-03.2 — Entidade Video, Enum de Status, Public ID e Migration
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.3 — Módulo de Object Storage (S3/MinIO Client e Presigner)
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.4 — Exceções de Domínio de Vídeo, Constantes e Configuração do BullMQ
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.5 — Serviço de Início de Upload Multipart e Assinatura de Partes
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.6 — Conclusão de Upload, Abort e Enfileiramento Idempotente
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.7 — Endpoints HTTP de Upload e Wiring do VideosModule
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.8 — Serviço de Processamento de Mídia com FFmpeg/FFprobe
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.9 — Container Standalone do Video Worker e Processor BullMQ
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.10 — Leitura de Metadados, Streaming HTTP Range (206), Download e Thumbnail
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-03.11 — Exportação OpenAPI, Atualização de Documentação de IA e Verificação de DoD
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
