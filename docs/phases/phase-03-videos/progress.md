@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 9/11 completed
+**SIs:** 10/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -64,9 +64,11 @@
   - Live `video-worker` container processed a real MP4 to `READY` + JPEG thumbnail in 460 ms and marked a corrupt file `FAILED` + `processing_error` in 285 ms.
 
 ### SI-03.10 — Leitura de Metadados, Streaming HTTP Range (206), Download e Thumbnail
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 27 passing (`jwt-auth.guard.spec.ts`, `videos.service.spec.ts`, `test/videos-delivery.e2e-spec.ts`)
+- **Observations:**
+  - Updated `JwtAuthGuard` to optionally attach `request.user` on `@Public()` routes when a valid Bearer JWT is present (ignoring missing/invalid tokens so anonymous users still pass).
+  - Streams flow directly from S3 `GetObjectCommand` `Readable` to Express `Response` with `res.on('close', () => body.destroy())` cleanup (zero full-file buffering in RAM).
 
 ### SI-03.11 — Exportação OpenAPI, Atualização de Documentação de IA e Verificação de DoD
 - **Status:** pending
