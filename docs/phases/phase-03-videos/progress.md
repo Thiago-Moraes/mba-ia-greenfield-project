@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 8/11 completed
+**SIs:** 9/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -57,9 +57,11 @@
   - Integration test guards with `spawnSync('ffmpeg', ['-version']).status === 0` so it skips cleanly inside `nestjs-api` (no FFmpeg) and runs fully inside `video-worker`.
 
 ### SI-03.9 — Container Standalone do Video Worker e Processor BullMQ
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 7 passing (`worker.module.spec.ts`, `video-processing.processor.spec.ts`, `video-processing.processor.integration-spec.ts` contra container `video-worker` vivo)
+- **Observations:**
+  - Switched `VideoProcessingProcessor` success update to `videoRepository.save(video)` (fully typed `jsonb` handling, zero SQL string interpolation).
+  - Live `video-worker` container processed a real MP4 to `READY` + JPEG thumbnail in 460 ms and marked a corrupt file `FAILED` + `processing_error` in 285 ms.
 
 ### SI-03.10 — Leitura de Metadados, Streaming HTTP Range (206), Download e Thumbnail
 - **Status:** pending
