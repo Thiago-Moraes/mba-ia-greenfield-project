@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 6/11 completed
+**SIs:** 7/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -45,9 +45,10 @@
   - `completeUpload` verifies real object size via `HeadObject`, deletes oversized objects (`> 10GB`), performs atomic `WHERE id = :id AND status = 'DRAFT'` update, and enqueues BullMQ job with hyphenated `jobId = process-video-<videoId>`.
 
 ### SI-03.7 — Endpoints HTTP de Upload e Wiring do VideosModule
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 5 passing (`videos.module.spec.ts`, `test/videos-upload.e2e-spec.ts`)
+- **Observations:**
+  - Verified full HTTP upload lifecycle with real presigned PUT directly to MinIO and BullMQ job creation in Redis.
 
 ### SI-03.8 — Serviço de Processamento de Mídia com FFmpeg/FFprobe
 - **Status:** pending
