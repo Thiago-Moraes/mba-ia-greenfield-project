@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 2/11 completed
+**SIs:** 3/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -20,9 +20,10 @@
   - Added `DELETE FROM "videos"` before `channels` in `cleanAllTables()`.
 
 ### SI-03.3 — Módulo de Object Storage (S3/MinIO Client e Presigner)
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 3 passing (`storage.module.spec.ts`, `storage.service.integration-spec.ts` contra MinIO real)
+- **Observations:**
+  - Dual `S3Client` (`internalClient` + `publicPresignClient`) with `forcePathStyle` and `requestChecksumCalculation`/`responseChecksumValidation: 'WHEN_REQUIRED'` worked cleanly against `pgsty/minio` on AWS SDK v3.1200.
 
 ### SI-03.4 — Exceções de Domínio de Vídeo, Constantes e Configuração do BullMQ
 - **Status:** pending
