@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 4/11 completed
+**SIs:** 6/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -33,14 +33,16 @@
   - `BullModule.forRootAsync` registered in `AppModule` with `maxRetriesPerRequest: null` and no `@Processor` registered on the API process.
 
 ### SI-03.5 — Serviço de Início de Upload Multipart e Assinatura de Partes
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 14 passing (`video-upload.service.spec.ts`, `video-upload.service.integration-spec.ts`)
+- **Observations:**
+  - Added `ChannelsService.findByUserId(userId)` to resolve the authenticated user's channel cleanly across module boundaries.
 
 ### SI-03.6 — Conclusão de Upload, Abort e Enfileiramento Idempotente
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 20 passing (`video-upload.service.spec.ts`, `video-upload.service.integration-spec.ts` contra Postgres, MinIO e Redis/BullMQ reais)
+- **Observations:**
+  - `completeUpload` verifies real object size via `HeadObject`, deletes oversized objects (`> 10GB`), performs atomic `WHERE id = :id AND status = 'DRAFT'` update, and enqueues BullMQ job with hyphenated `jobId = process-video-<videoId>`.
 
 ### SI-03.7 — Endpoints HTTP de Upload e Wiring do VideosModule
 - **Status:** pending
