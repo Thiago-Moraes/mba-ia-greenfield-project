@@ -1,7 +1,7 @@
 # phase-03-videos — Progress
 
 **Status:** in_progress
-**SIs:** 3/11 completed
+**SIs:** 4/11 completed
 
 ### SI-03.1 — Infra: Dependências, Namespaces de Configuração e Docker Compose
 - **Status:** completed
@@ -26,9 +26,11 @@
   - Dual `S3Client` (`internalClient` + `publicPresignClient`) with `forcePathStyle` and `requestChecksumCalculation`/`responseChecksumValidation: 'WHEN_REQUIRED'` worked cleanly against `pgsty/minio` on AWS SDK v3.1200.
 
 ### SI-03.4 — Exceções de Domínio de Vídeo, Constantes e Configuração do BullMQ
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 15 passing (`videos.constants.spec.ts`, `video.exceptions.spec.ts`)
+- **Observations:**
+  - `buildProcessVideoJobId` uses hyphen (`process-video-${videoId}`) to comply with BullMQ v5 custom jobId rules.
+  - `BullModule.forRootAsync` registered in `AppModule` with `maxRetriesPerRequest: null` and no `@Processor` registered on the API process.
 
 ### SI-03.5 — Serviço de Início de Upload Multipart e Assinatura de Partes
 - **Status:** pending
