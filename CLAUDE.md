@@ -12,7 +12,7 @@ This is a monorepo with two main areas:
 
 - `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
 - `docs/` — Project documentation, architecture diagrams, and planning.
-- `next-frontend/` (Next.js) — not yet initialized
+- `next-frontend/` — Frontend application (Next.js 16, App Router, React 19, Tailwind CSS v4, BFF Route Handlers; Fases 01–02, out of scope for Phase 03)
 
 ## Architecture (C4 Container Diagram)
 

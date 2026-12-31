@@ -71,7 +71,7 @@ npm run start:worker:dev                 # Video worker (run inside video-worker
 npm run start:worker:prod                # Compiled video worker
 npm run openapi:export                   # Regenerate openapi.json
 
-npm test                                 # Unit tests
+npm test                                 # Unit and integration tests (always with --runInBand)
 npm run test:watch                       # Unit tests in watch mode
 npm run test:cov                         # Coverage report
 npm run test:e2e                         # End-to-end tests (always with --runInBand)
@@ -95,8 +95,8 @@ curl http://localhost:3000
 Integration and e2e suites share a single test database. They **must** be run with `--runInBand`:
 
 ```bash
-docker compose exec nestjs-api npm test -- --runInBand
-docker compose exec nestjs-api npm run test:e2e   # already configured
+docker compose exec nestjs-api npm test           # already configured with --runInBand
+docker compose exec nestjs-api npm run test:e2e   # already configured with --runInBand
 ```
 
 Parallel execution causes FK violations, deadlocks, and cross-suite contamination because suites truncate or seed shared tables concurrently.
@@ -154,7 +154,7 @@ Whenever possible, prefer storing only the bare address in `.env` and composing 
 
 NestJS with standard module structure. Source lives in `src/`, compiled output in `dist/`.
 
-- Each domain feature gets its own module (`AuthModule`, `UsersModule`, `ChannelsModule`, `MailModule`, `StorageModule`, `VideosModule`) registered in `AppModule`
+- Each domain feature gets its own module (`AuthModule`, `UsersModule`, `ChannelsModule`, `MailModule`, `StorageModule`, `VideosModule`), wired into `AppModule` directly (`AuthModule`, `VideosModule`) or transitively by feature modules
 - Background video processing runs in a separate container (`video-worker`) bootstrapped via `src/worker.ts` and `WorkerModule` (`NestFactory.createApplicationContext`) — never register `@Processor` inside `AppModule`
 - Config namespaces live in `src/config/`: `app.config.ts`, `auth.config.ts`, `database.config.ts`, `mail.config.ts`, `queue.config.ts`, `storage.config.ts`, `swagger.config.ts`, `video.config.ts`
 - S3 client (`StorageService`) uses a dual-client setup (`S3_ENDPOINT` internal + `S3_PUBLIC_ENDPOINT` for presigning), `forcePathStyle`, and `requestChecksumCalculation`/`responseChecksumValidation: 'WHEN_REQUIRED'` for MinIO compatibility on AWS SDK v3.729+

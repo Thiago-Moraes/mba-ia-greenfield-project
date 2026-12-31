@@ -11,7 +11,7 @@ scope_description: "Backend architecture and infrastructure for Phase 03 (video 
 _Subprojects in scope:_
 
 - `nestjs-project/` — backend API, background video worker, object storage integration, message queue, Compose infrastructure, database migrations, and tests.
-- `next-frontend/` — Out of scope for Phase 03 (backend-only delivery; the video UI is deferred to later phases per `docs/informacoes.md`). Cross-layer contract TDs (`TD-03`, `TD-07`, `TD-08`) are still marked `Cross-layer` so the API handshake, URL format, and streaming/download semantics remain stable when the frontend consumes them.
+- `next-frontend/` — Out of scope for Phase 03 (backend-only delivery; the video UI is deferred to later phases). Cross-layer contract TDs (`TD-03`, `TD-07`, `TD-08`) are still marked `Cross-layer` so the API handshake, URL format, and streaming/download semantics remain stable when the frontend consumes them.
 
 ---
 
@@ -38,7 +38,7 @@ _Subprojects in scope:_
 ### Option C: pg-boss (PostgreSQL-backed queue)
 - Node.js job queue (`pg-boss` v12, compatible with Node `>=22.12.0` — current image is Node `25.6.0-slim`) using the existing PostgreSQL 17 database via `SKIP LOCKED`. No extra broker container.
 - **Pros:** Zero new infrastructure service in Compose — reuses PostgreSQL 17 already in the stack. Supports transactional enqueueing (insert video row + enqueue job in one DB transaction). Built-in retries, expiration, and singleton keys.
-- **Cons:** Does **not** introduce a separate queue container as depicted in `docs/diagrams/software-arch.mermaid` and expected by `docs/informacoes.md` ("serviços de object storage, fila e worker, subindo junto com a stack"). No official `@nestjs/*` integration package — requires manual NestJS lifecycle wiring. Heavy job polling adds load to the primary OLTP database.
+- **Cons:** Does **not** introduce a separate queue container as depicted in `docs/diagrams/software-arch.mermaid` and required for Phase 03's Docker Compose stack. No official `@nestjs/*` integration package — requires manual NestJS lifecycle wiring. Heavy job polling adds load to the primary OLTP database.
 
 **Recommendation:** **Option A (BullMQ + Redis)** — Matches the C4 architecture diagram's dedicated `Message Queue` container and Phase 03's Docker Compose requirement while providing native NestJS 11 integration (`@nestjs/bullmq@^11`), built-in retry/backoff, and stalled-job recovery with minimal footprint.
 
@@ -53,7 +53,7 @@ _Subprojects in scope:_
 
 **Capability:** Serviço de armazenamento de arquivos (vídeos e thumbnails)
 
-**Context:** Object storage itself is **not** an open stack choice — `docs/diagrams/software-arch.mermaid` and `docs/informacoes.md` already establish S3-compatible storage (MinIO locally in Docker Compose, S3 in production). What remains open is which Node.js client SDK to use and how buckets and object keys are organized.
+**Context:** Object storage itself is **not** an open stack choice — `docs/diagrams/software-arch.mermaid` already establishes S3-compatible storage (`S3 or MinIO`: MinIO locally in Docker Compose, S3 in production). What remains open is which Node.js client SDK to use and how buckets and object keys are organized.
 
 **Options:**
 
@@ -121,7 +121,7 @@ _Subprojects in scope:_
 
 **Capability:** Serviço de processamento em segundo plano (filas)
 
-**Context:** FFmpeg/ffprobe processing is CPU- and I/O-intensive. Running it inside the HTTP API process risks starving request handling and makes independent scaling or resource limits impossible. `docs/diagrams/software-arch.mermaid` and `docs/informacoes.md` specify a separate `Video Worker` container.
+**Context:** FFmpeg/ffprobe processing is CPU- and I/O-intensive. Running it inside the HTTP API process risks starving request handling and makes independent scaling or resource limits impossible. `docs/diagrams/software-arch.mermaid` specifies a separate `Video Worker` container.
 
 **Options:**
 
@@ -133,7 +133,7 @@ _Subprojects in scope:_
 ### Option B: In-process queue consumer inside `nestjs-api`
 - Register the queue processor provider directly inside `AppModule` so the API container both serves HTTP requests and executes FFmpeg jobs.
 - **Pros:** Single container and single build image in Compose. Simplest local startup.
-- **Cons:** Violates the separate `Video Worker` container in `docs/diagrams/software-arch.mermaid` and `docs/informacoes.md` (auto-fail criterion). FFmpeg CPU/RAM spikes directly degrade API latency; API image must bundle FFmpeg.
+- **Cons:** Violates the separate `Video Worker` container in `docs/diagrams/software-arch.mermaid`. FFmpeg CPU/RAM spikes directly degrade API latency; API image must bundle FFmpeg.
 
 ### Option C: Separate standalone Node.js worker repository/package
 - Create a brand-new `video-worker/` package at the monorepo root with its own `package.json`, DB driver/schema definitions, and queue consumer.
@@ -189,7 +189,7 @@ _Subprojects in scope:_
 
 ### Option A: Single status enum (`DRAFT` → `PROCESSING` → `READY` / `FAILED`)
 - One `status` column on `videos` tracks the entire lifecycle: created as `DRAFT` on upload initiation, moved to `PROCESSING` on upload completion/enqueue, and finalized to `READY` (with metadata + thumbnail key) or `FAILED` (with `processing_error` / failure reason) after retries are exhausted.
-- **Pros:** Simple, direct state machine matching `docs/informacoes.md` ("rascunho → processando → pronto/erro"). Single column to query and filter in Phase 03.
+- **Pros:** Simple, direct state machine covering draft pre-registration (`docs/project-plan.md`), async processing, and terminal outcomes (`READY` / `FAILED`). Single column to query and filter in Phase 03.
 - **Cons:** Conflates media processing with Phase 04's publication state (a video that is `READY` may still be an unpublished draft or published publicly). Requires migration/refactoring in Phase 04 to separate `visibility` or `published_at`.
 
 ### Option B: Separate `status` (lifecycle) and `visibility` (reserved for Phase 04) / decoupled `processing_status`
